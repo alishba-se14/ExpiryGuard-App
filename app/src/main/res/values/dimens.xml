@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="eg_screen_padding_h">20dp</dimen>
+    <dimen name="eg_screen_padding_v">16dp</dimen>
+    <dimen name="eg_card_radius">16dp</dimen>
+</resources>

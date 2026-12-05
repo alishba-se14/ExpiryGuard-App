@@ -79,6 +79,7 @@ dependencies {
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.activity.ktx)
   implementation(libs.androidx.drawerlayout)
+  implementation(libs.androidx.viewpager2)
 
   // CameraX for live barcode preview and expiry date image capture
   implementation(libs.androidx.camera.core)

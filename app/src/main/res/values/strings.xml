@@ -54,6 +54,39 @@
     <string name="medicine_expired_short">Check with pharmacist</string>
     <string name="medicine_expired_detail">Medicine: check with a pharmacist or doctor.</string>
 
-    <!-- Phase 0 setup preview -->
+    <!-- Onboarding -->
+    <string name="action_skip">Skip</string>
+    <string name="action_next">Next</string>
+    <string name="action_get_started">Get started</string>
+    <string name="onboarding_slide1_title">Scan, don\'t squint</string>
+    <string name="onboarding_slide1_body">Point your camera at a barcode and the expiry date. We read it for you.</string>
+    <string name="onboarding_slide2_title">Never miss an expiry</string>
+    <string name="onboarding_slide2_body">Get a reminder before items expire, and act in one tap.</string>
+
+    <!-- Auth (Optional Local Account) -->
+    <string name="auth_welcome_title">Welcome to ExpiryGuard</string>
+    <string name="auth_welcome_subtitle">Optional. Your account stays on this phone.</string>
+    <string name="auth_tab_login">Login</string>
+    <string name="auth_tab_signup">Sign up</string>
+    <string name="auth_hint_email">Email</string>
+    <string name="auth_hint_password">Password</string>
+    <string name="auth_hint_confirm_password">Confirm password</string>
+    <string name="auth_btn_login">Login</string>
+    <string name="auth_btn_signup">Create account</string>
+    <string name="auth_later_note">You can also do this later from the side menu</string>
+    <string name="auth_continue_guest">Continue without account</string>
+
+    <!-- Auth Validation Errors -->
+    <string name="error_email_required">Please enter your email address.</string>
+    <string name="error_email_invalid">Please enter a valid email address.</string>
+    <string name="error_email_taken">An account with this email already exists.</string>
+    <string name="error_password_too_short">Password must be at least 6 characters.</string>
+    <string name="error_password_mismatch">Passwords do not match.</string>
+    <string name="error_invalid_credentials">Incorrect email or password.</string>
+    <string name="error_account_create_failed">Could not create account. Please try again.</string>
+
+    <!-- Session / Shell Preview -->
+    <string name="guest_name">Guest</string>
+    <string name="signed_in_as_format">Signed in as %1$s</string>
     <string name="phase_zero_ready">ExpiryGuard setup complete. Ready for Phase 1.</string>
 </resources>
