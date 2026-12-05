@@ -85,8 +85,58 @@
     <string name="error_invalid_credentials">Incorrect email or password.</string>
     <string name="error_account_create_failed">Could not create account. Please try again.</string>
 
-    <!-- Session / Shell Preview -->
+    <!-- Session & Drawer -->
     <string name="guest_name">Guest</string>
+    <string name="drawer_guest_subtitle">Sign in to keep a profile (optional)</string>
+    <string name="drawer_signed_in_subtitle">Local profile active</string>
     <string name="signed_in_as_format">Signed in as %1$s</string>
-    <string name="phase_zero_ready">ExpiryGuard setup complete. Ready for Phase 1.</string>
+    <string name="drawer_search_filter">Search &amp; Filter</string>
+    <string name="drawer_history">History</string>
+    <string name="drawer_reminder_settings">Reminder Settings</string>
+    <string name="drawer_help_tips">Help &amp; Tips</string>
+    <string name="drawer_rate_app">Rate ExpiryGuard</string>
+    <string name="drawer_about">About</string>
+    <string name="drawer_login_signup">Login / Sign up</string>
+    <string name="drawer_logout">Logout</string>
+    <string name="cd_drawer_avatar">Profile avatar</string>
+    <string name="logged_out_message">Signed out. Using Guest mode.</string>
+
+    <!-- Dashboard -->
+    <string name="action_add_short">Add</string>
+    <string name="cd_filter_tile_format">%1$s items: %2$d. Tap to filter.</string>
+    <string name="dashboard_empty_title">Your pantry is empty</string>
+    <string name="dashboard_empty_body">Tap + Add to track your groceries, medicines, or household items.</string>
+    <string name="dashboard_filtered_empty_title">No matching items</string>
+    <string name="dashboard_filtered_empty_body">Try clearing your category or status filter to see all active items.</string>
+    <string name="action_clear_filters">Clear filters</string>
+    <string name="item_card_summary_format">%1$s, %2$s, %3$s, %4$s</string>
+
+    <!-- Overflow Menu & Theme Switching -->
+    <string name="menu_sort_by">Sort by…</string>
+    <string name="menu_theme_header">THEME</string>
+    <string name="menu_theme_light">Light</string>
+    <string name="menu_theme_dark">Dark</string>
+
+    <!-- Sort Bottom Sheet -->
+    <string name="sort_sheet_title">Sort by</string>
+    <string name="sort_sheet_subtitle">Tap an option to apply</string>
+    <string name="sort_badge_default">Default</string>
+    <string name="sort_expiry_soonest">Expiry date · soonest first</string>
+    <string name="sort_expiry_latest">Expiry date · latest first</string>
+    <string name="sort_name_asc">Name · A to Z</string>
+    <string name="sort_recently_added">Recently added</string>
+    <string name="sort_category">Category</string>
+
+    <!-- Phase 3 Tab & Future Action Placeholders -->
+    <string name="scan_tab_title">Scan &amp; Add</string>
+    <string name="scan_tab_placeholder">Camera barcode &amp; expiry OCR scanner will be enabled in Phase 5.</string>
+    <string name="stats_tab_title">Statistics</string>
+    <string name="stats_tab_placeholder">Waste savings stats &amp; 4-month chart will be enabled in Phase 6.</string>
+    <string name="coming_phase_4">Manual add and item details arrive in Phase 4.</string>
+    <string name="coming_phase_6">History screen arrives in Phase 6.</string>
+    <string name="coming_phase_7_search">Search &amp; Filter screen arrives in Phase 7.</string>
+    <string name="coming_phase_7_help">Help &amp; Tips arrives in Phase 7.</string>
+    <string name="coming_phase_7_rate">Rate ExpiryGuard dialog arrives in Phase 7.</string>
+    <string name="coming_phase_7_about">About dialog arrives in Phase 7.</string>
+    <string name="coming_phase_8_reminders">Reminder Settings arrive in Phase 8.</string>
 </resources>
