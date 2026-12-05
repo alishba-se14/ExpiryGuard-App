@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode surface & text overrides -->
+    <color name="eg_primary_light">#173A3D</color>
+    <color name="eg_background">#101716</color>
+    <color name="eg_surface">#1C2625</color>
+    <color name="eg_surface_variant">#263332</color>
+    <color name="eg_text_primary">#E8F0EF</color>
+    <color name="eg_text_secondary">#9FB3B1</color>
+    <color name="eg_divider">#2B3837</color>
+    <color name="eg_field_stroke">#3A4948</color>
+    <color name="eg_chip_stroke">#33403F</color>
+</resources>

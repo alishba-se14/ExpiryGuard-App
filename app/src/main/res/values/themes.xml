@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ExpiryGuard" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/eg_primary</item>
+        <item name="colorOnPrimary">@color/eg_on_primary</item>
+        <item name="colorPrimaryContainer">@color/eg_primary_light</item>
+        <item name="colorOnPrimaryContainer">@color/eg_primary_dark</item>
+        <item name="colorSecondary">@color/eg_primary_dark</item>
+        <item name="colorOnSecondary">@color/eg_on_primary</item>
+        <item name="colorError">@color/eg_status_expired</item>
+        <item name="colorOnError">@color/eg_on_status_expired</item>
+
+        <item name="android:colorBackground">@color/eg_background</item>
+        <item name="colorSurface">@color/eg_surface</item>
+        <item name="colorSurfaceVariant">@color/eg_surface_variant</item>
+        <item name="colorOnBackground">@color/eg_text_primary</item>
+        <item name="colorOnSurface">@color/eg_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/eg_text_secondary</item>
+        <item name="colorOutline">@color/eg_field_stroke</item>
+        <item name="colorOutlineVariant">@color/eg_divider</item>
+
+        <item name="android:statusBarColor">@color/eg_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/eg_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.ExpiryGuard.Splash" parent="Theme.ExpiryGuard">
+        <item name="android:statusBarColor">@color/eg_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/eg_primary_dark</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "ExpiryGuard",
+  "description": "Smart Pantry & Medicine Scanner that tracks expiry dates offline using CameraX barcode scanning, ML Kit OCR, and local reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

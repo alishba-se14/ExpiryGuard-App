@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ExpiryGuard</string>
+    <string name="app_tagline">Smart Pantry &amp; Medicine Scanner</string>
+
+    <!-- Navigation & Toolbar -->
+    <string name="nav_home">Home</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_stats">Stats</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_search">Search and filter items</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_delete_item">Delete item</string>
+
+    <!-- Status labels (always paired with status icons) -->
+    <string name="status_safe">Safe</string>
+    <string name="status_soon">Soon</string>
+    <string name="status_expiring">Expiring</string>
+    <string name="status_expired">Expired</string>
+    <string name="cd_status_safe">Safe status icon</string>
+    <string name="cd_status_soon">Expiring soon status icon</string>
+    <string name="cd_status_expired">Expired status icon</string>
+
+    <!-- Categories -->
+    <string name="category_all">All</string>
+    <string name="category_grocery">Grocery</string>
+    <string name="category_medicine">Medicine</string>
+    <string name="category_household">Household</string>
+
+    <!-- Relative date strings & plurals -->
+    <string name="rel_today">today</string>
+    <string name="rel_tomorrow">in 1 day</string>
+    <string name="rel_yesterday">1 day ago</string>
+    <plurals name="rel_in_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="rel_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="rel_in_months">
+        <item quantity="one">in %d month</item>
+        <item quantity="other">in %d months</item>
+    </plurals>
+    <plurals name="rel_months_ago">
+        <item quantity="one">%d month ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+
+    <!-- Item formatting & Medicine safety warning -->
+    <string name="item_subtitle_format">%1$s · Qty %2$d</string>
+    <string name="medicine_expired_short">Check with pharmacist</string>
+    <string name="medicine_expired_detail">Medicine: check with a pharmacist or doctor.</string>
+
+    <!-- Phase 0 setup preview -->
+    <string name="phase_zero_ready">ExpiryGuard setup complete. Ready for Phase 1.</string>
+</resources>

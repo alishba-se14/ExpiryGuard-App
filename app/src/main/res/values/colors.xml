@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand tokens -->
+    <color name="eg_primary">#0E7C86</color>
+    <color name="eg_primary_dark">#0A5A62</color>
+    <color name="eg_primary_light">#D7EEF0</color>
+    <color name="eg_on_primary">#FFFFFF</color>
+
+    <!-- Light surface & text tokens -->
+    <color name="eg_background">#F6F8F7</color>
+    <color name="eg_surface">#FFFFFF</color>
+    <color name="eg_surface_variant">#E3ECEC</color>
+    <color name="eg_text_primary">#1B2B2A</color>
+    <color name="eg_text_secondary">#5F7170</color>
+    <color name="eg_divider">#E3E8E7</color>
+    <color name="eg_field_stroke">#C9D4D3</color>
+    <color name="eg_chip_stroke">#CFDAD9</color>
+
+    <!-- Status tokens (shared across Light and Dark themes) -->
+    <color name="eg_status_safe">#2E9E5B</color>
+    <color name="eg_status_soon">#F2A900</color>
+    <color name="eg_status_expired">#D64545</color>
+    <color name="eg_on_status_safe">#FFFFFF</color>
+    <color name="eg_on_status_soon">#1B2B2A</color>
+    <color name="eg_on_status_expired">#FFFFFF</color>
+
+    <!-- Camera & overlay utility tokens -->
+    <color name="eg_camera_bg">#1D2B2A</color>
+    <color name="eg_scrim">#77000000</color>
+</resources>
