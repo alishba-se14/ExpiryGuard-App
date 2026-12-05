@@ -170,6 +170,19 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    fun showActionSnackbar(
+        message: String,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null
+    ) {
+        val snackbar = Snackbar.make(binding.mainContentRoot, message, Snackbar.LENGTH_LONG)
+            .setAnchorView(binding.bottomBarContainer)
+        if (actionLabel != null && onAction != null) {
+            snackbar.setAction(actionLabel) { onAction() }
+        }
+        snackbar.show()
+    }
+
     fun selectTab(tab: Int) {
         if (tab == currentTab) return
         currentTab = tab

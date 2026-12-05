@@ -1,28 +1,38 @@
 package com.iiui.expiryguard.ui
 
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.iiui.expiryguard.R
 import com.iiui.expiryguard.data.AppExecutors
 import com.iiui.expiryguard.data.DatabaseHandler
 import com.iiui.expiryguard.data.Prefs
 import com.iiui.expiryguard.databinding.FragmentDashboardBinding
 import com.iiui.expiryguard.databinding.PopupDashboardMenuBinding
+import com.iiui.expiryguard.databinding.PopupItemActionsBinding
 import com.iiui.expiryguard.model.Category
 import com.iiui.expiryguard.model.ExpiryStatus
+import com.iiui.expiryguard.model.Item
 import java.time.LocalDate
 
 /**
  * Primary Inventory Dashboard screen.
  * Displays live SQLite summary counts, status/category filters, sorted item cards,
- * top-right overflow menu (Sort by + Light/Dark theme), and + Add FAB.
+ * swipe-to-consume with Undo, long-press Delete confirmation, top-right overflow menu, and + Add FAB.
  */
 class DashboardFragment : Fragment() {
 
@@ -66,13 +76,7 @@ class DashboardFragment : Fragment() {
         setupCategoryChips()
         setupRecyclerView()
         setupFabAndEmptyActions()
-
-        childFragmentManager.setFragmentResultListener(
-            SortBottomSheetDialogFragment.REQUEST_SORT_CHANGED,
-            viewLifecycleOwner
-        ) { _, _ ->
-            loadDashboardData()
-        }
+        setupFragmentResults()
 
         updateTileSelectionUi()
         restoreCategoryChipSelection()
@@ -94,6 +98,26 @@ class DashboardFragment : Fragment() {
         activePopup = null
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun setupFragmentResults() {
+        childFragmentManager.setFragmentResultListener(
+            SortBottomSheetDialogFragment.REQUEST_SORT_CHANGED,
+            viewLifecycleOwner
+        ) { _, _ ->
+            loadDashboardData()
+        }
+
+        childFragmentManager.setFragmentResultListener(
+            DeleteConfirmDialog.REQUEST_DELETE_CONFIRMED,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val itemId = bundle.getLong(DeleteConfirmDialog.RESULT_ITEM_ID, -1L)
+            val itemName = bundle.getString(DeleteConfirmDialog.RESULT_ITEM_NAME).orEmpty()
+            if (itemId > 0L) {
+                deleteItemById(itemId, itemName)
+            }
+        }
     }
 
     private fun setupToolbar() {
@@ -165,20 +189,181 @@ class DashboardFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = ItemAdapter(
-            onItemClick = { _ ->
-                (activity as? MainActivity)?.showShellMessage(R.string.coming_phase_4)
+            onItemClick = { item ->
+                startActivity(ItemDetailActivity.createEditIntent(requireContext(), item.id))
             },
-            onItemLongClick = { _, _ ->
-                (activity as? MainActivity)?.showShellMessage(R.string.coming_phase_4)
+            onItemLongClick = { item, anchorView ->
+                showItemLongPressPopup(item, anchorView)
             }
         )
         binding.rvItems.layoutManager = LinearLayoutManager(requireContext())
         binding.rvItems.adapter = adapter
+        attachSwipeToConsume()
+    }
+
+    private fun attachSwipeToConsume() {
+        val density = resources.displayMetrics.density
+        val cornerRadius = 16f * density
+        val cardMarginV = 5f * density
+        val iconPadding = (18f * density).toInt()
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(requireContext(), R.color.eg_status_safe)
+        }
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(requireContext(), R.color.eg_on_status_safe)
+            textSize = 13f * resources.displayMetrics.scaledDensity
+            typeface = Typeface.DEFAULT_BOLD
+            textAlign = Paint.Align.RIGHT
+        }
+        val consumedLabel = getString(R.string.swipe_action_consumed)
+        val checkIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_status_safe)?.mutate()?.also {
+            DrawableCompat.setTint(it, ContextCompat.getColor(requireContext(), R.color.eg_on_status_safe))
+        }
+
+        val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean = false
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val pos = viewHolder.bindingAdapterPosition
+                val item = adapter.currentList.getOrNull(pos)
+                if (item != null) {
+                    consumeItemWithUndo(item)
+                } else {
+                    loadDashboardData()
+                }
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
+            ) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0f) {
+                    val itemView = viewHolder.itemView
+                    val top = itemView.top.toFloat() + cardMarginV
+                    val bottom = itemView.bottom.toFloat() - cardMarginV
+                    val right = itemView.right.toFloat()
+                    val left = (right + dX).coerceAtLeast(itemView.left.toFloat())
+
+                    val rect = RectF(left, top, right, bottom)
+                    c.save()
+                    c.clipRect(rect)
+                    c.drawRoundRect(
+                        RectF(itemView.left.toFloat(), top, right, bottom),
+                        cornerRadius,
+                        cornerRadius,
+                        bgPaint
+                    )
+
+                    val iconSize = (20f * density).toInt()
+                    val centerY = ((top + bottom) / 2f).toInt()
+                    val iconRight = itemView.right - iconPadding
+                    val iconLeft = iconRight - iconSize
+                    checkIcon?.setBounds(
+                        iconLeft,
+                        centerY - iconSize / 2,
+                        iconRight,
+                        centerY + iconSize / 2
+                    )
+                    checkIcon?.draw(c)
+
+                    val textX = (iconLeft - (8f * density)).toFloat()
+                    val textY = ((top + bottom) / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+                    c.drawText(consumedLabel, textX, textY, textPaint)
+                    c.restore()
+                }
+
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
+        }
+
+        ItemTouchHelper(callback).attachToRecyclerView(binding.rvItems)
+    }
+
+    private fun consumeItemWithUndo(item: Item) {
+        val today = LocalDate.now()
+        val nowMillis = System.currentTimeMillis()
+        val windowDays = prefs.soonWindowDays
+
+        AppExecutors.diskIO.execute {
+            db.markItemConsumed(
+                itemId = item.id,
+                nowMillis = nowMillis,
+                today = today,
+                soonWindowDays = windowDays
+            )
+            AppExecutors.runOnMain {
+                if (_binding == null || !isAdded) return@runOnMain
+                loadDashboardData()
+                (activity as? MainActivity)?.showActionSnackbar(
+                    message = getString(R.string.consumed_snackbar_format, item.name),
+                    actionLabel = getString(R.string.action_undo),
+                    onAction = {
+                        AppExecutors.diskIO.execute {
+                            db.undoConsumeItem(item.id)
+                            AppExecutors.runOnMain {
+                                if (_binding != null && isAdded) {
+                                    loadDashboardData()
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    private fun showItemLongPressPopup(item: Item, anchorView: View) {
+        activePopup?.dismiss()
+        val actionBinding = PopupItemActionsBinding.inflate(layoutInflater)
+        val popup = PopupWindow(
+            actionBinding.root,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        ).apply {
+            isOutsideTouchable = true
+            elevation = 8f * resources.displayMetrics.density
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+
+        actionBinding.menuDeleteItem.setOnClickListener {
+            popup.dismiss()
+            DeleteConfirmDialog.newInstance(item.id, item.name)
+                .show(childFragmentManager, DeleteConfirmDialog.TAG)
+        }
+
+        activePopup = popup
+        val xOffset = anchorView.width / 4
+        val yOffset = -anchorView.height / 2
+        popup.showAsDropDown(anchorView, xOffset, yOffset)
+    }
+
+    private fun deleteItemById(itemId: Long, itemName: String) {
+        AppExecutors.diskIO.execute {
+            db.deleteItem(itemId)
+            AppExecutors.runOnMain {
+                if (_binding == null || !isAdded) return@runOnMain
+                loadDashboardData()
+                (activity as? MainActivity)?.showActionSnackbar(
+                    message = getString(R.string.deleted_snackbar_format, itemName)
+                )
+            }
+        }
     }
 
     private fun setupFabAndEmptyActions() {
         binding.fabAdd.setOnClickListener {
-            (activity as? MainActivity)?.showShellMessage(R.string.coming_phase_4)
+            startActivity(ItemDetailActivity.createAddIntent(requireContext()))
         }
         binding.btnClearFilters.setOnClickListener {
             selectedStatus = null
@@ -292,6 +477,7 @@ class DashboardFragment : Fragment() {
                 adapter.submitList(items)
 
                 if (items.isEmpty()) {
+                    binding.tvSwipeHint.visibility = View.GONE
                     binding.rvItems.visibility = View.GONE
                     binding.emptyStateContainer.visibility = View.VISIBLE
                     val filtersActive = categoryFilter != null || statusFilter != null
@@ -305,6 +491,7 @@ class DashboardFragment : Fragment() {
                         binding.btnClearFilters.visibility = View.GONE
                     }
                 } else {
+                    binding.tvSwipeHint.visibility = View.VISIBLE
                     binding.rvItems.visibility = View.VISIBLE
                     binding.emptyStateContainer.visibility = View.GONE
                 }

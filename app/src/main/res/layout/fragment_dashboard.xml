@@ -230,6 +230,19 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
+    <!-- Subtle discovery hint shown only when items exist -->
+    <TextView
+        android:id="@+id/tvSwipeHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="4dp"
+        android:paddingBottom="2dp"
+        android:text="@string/dashboard_swipe_hint"
+        android:textColor="@color/eg_text_secondary"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
     <!-- List Area + Empty State + Extended FAB -->
     <FrameLayout
         android:layout_width="match_parent"

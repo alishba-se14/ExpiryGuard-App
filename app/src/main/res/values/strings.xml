@@ -110,6 +110,46 @@
     <string name="dashboard_filtered_empty_body">Try clearing your category or status filter to see all active items.</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="item_card_summary_format">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="dashboard_swipe_hint">← swipe left to mark consumed</string>
+    <string name="swipe_action_consumed">Consumed</string>
+    <string name="consumed_snackbar_format">Marked %1$s as consumed</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="deleted_snackbar_format">Deleted %1$s</string>
+
+    <!-- Delete Confirmation Modal (D4) -->
+    <string name="delete_confirm_title_format">Delete %1$s?</string>
+    <string name="delete_confirm_body">This item will be removed permanently.</string>
+
+    <!-- Add / Item Detail Screen (P3) -->
+    <string name="title_add_item">Add item</string>
+    <string name="title_item_details">Item details</string>
+    <string name="hint_item_name">Name</string>
+    <string name="hint_category">Category</string>
+    <string name="hint_quantity">Qty</string>
+    <string name="hint_expiry_date">Expiry date</string>
+    <string name="hint_notes_optional">Notes (optional)</string>
+    <string name="cd_decrease_qty">Decrease quantity</string>
+    <string name="cd_increase_qty">Increase quantity</string>
+    <string name="btn_save_item">Save item</string>
+    <string name="btn_save_changes">Save changes</string>
+    <string name="btn_mark_consumed">Mark as consumed</string>
+    <string name="btn_delete_item">Delete item</string>
+
+    <!-- Item Status Banner Text -->
+    <string name="banner_expires_today">Expires today</string>
+    <string name="banner_expiring_format">Expiring %1$s</string>
+    <string name="banner_expired_format">Expired %1$s</string>
+    <string name="banner_safe_format">Safe · expires %1$s</string>
+    <string name="banner_consumed">Already consumed</string>
+
+    <!-- Item Validation Errors & Warnings -->
+    <string name="error_item_name_required">Please enter an item name.</string>
+    <string name="error_quantity_invalid">Quantity must be a whole number greater than 0.</string>
+    <string name="error_expiry_required">Please select an expiry date.</string>
+    <string name="warning_past_date">This date has already passed</string>
+    <string name="error_save_item_failed">Could not save item. Please try again.</string>
 
     <!-- Overflow Menu & Theme Switching -->
     <string name="menu_sort_by">Sort by…</string>
@@ -132,7 +172,6 @@
     <string name="scan_tab_placeholder">Camera barcode &amp; expiry OCR scanner will be enabled in Phase 5.</string>
     <string name="stats_tab_title">Statistics</string>
     <string name="stats_tab_placeholder">Waste savings stats &amp; 4-month chart will be enabled in Phase 6.</string>
-    <string name="coming_phase_4">Manual add and item details arrive in Phase 4.</string>
     <string name="coming_phase_6">History screen arrives in Phase 6.</string>
     <string name="coming_phase_7_search">Search &amp; Filter screen arrives in Phase 7.</string>
     <string name="coming_phase_7_help">Help &amp; Tips arrives in Phase 7.</string>
