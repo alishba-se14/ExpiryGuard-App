@@ -30,9 +30,9 @@ class TabPlaceholderFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val titleRes = arguments?.getInt(ARG_TITLE_RES) ?: R.string.scan_tab_title
-        val bodyRes = arguments?.getInt(ARG_BODY_RES) ?: R.string.scan_tab_placeholder
-        val iconRes = arguments?.getInt(ARG_ICON_RES) ?: R.drawable.ic_scan_focus
+        val titleRes = arguments?.getInt(ARG_TITLE_RES) ?: R.string.stats_tab_title
+        val bodyRes = arguments?.getInt(ARG_BODY_RES) ?: R.string.stats_tab_placeholder
+        val iconRes = arguments?.getInt(ARG_ICON_RES) ?: R.drawable.ic_stats
 
         binding.tvPlaceholderTitle.setText(titleRes)
         binding.tvPlaceholderBody.setText(bodyRes)

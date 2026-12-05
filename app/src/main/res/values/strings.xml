@@ -167,9 +167,33 @@
     <string name="sort_recently_added">Recently added</string>
     <string name="sort_category">Category</string>
 
-    <!-- Phase 3 Tab & Future Action Placeholders -->
+    <!-- Scan & Add Screen (P2) & Camera Permission Dialog (D5) -->
     <string name="scan_tab_title">Scan &amp; Add</string>
-    <string name="scan_tab_placeholder">Camera barcode &amp; expiry OCR scanner will be enabled in Phase 5.</string>
+    <string name="scan_mode_barcode">Barcode</string>
+    <string name="scan_mode_expiry">Expiry date</string>
+    <string name="scan_hint_barcode">Align barcode inside the frame</string>
+    <string name="scan_hint_expiry">Point at expiry date and tap Read date</string>
+    <string name="btn_read_expiry_date">Read date</string>
+    <string name="scan_reading_date">Reading date…</string>
+    <string name="scan_barcode_badge_format">Barcode: %1$s</string>
+    <string name="scan_product_matched_format">Found saved product: %1$s</string>
+    <string name="scan_product_new_barcode">New barcode — enter name and expiry date</string>
+    <string name="scan_date_detected_format">Detected %1$s — please verify</string>
+    <string name="scan_date_not_found">No date detected. Adjust light or pick manually.</string>
+    <string name="scan_camera_off_title">Camera off — enter details manually below</string>
+    <string name="scan_camera_unavailable">Camera unavailable on this device</string>
+    <string name="btn_enable_camera">Allow camera</string>
+    <string name="scan_item_saved_format">Saved %1$s</string>
+    <string name="cd_camera_preview">Live camera scanner preview</string>
+    <string name="cd_barcode_icon">Scanned barcode</string>
+    <string name="cd_clear_barcode">Clear scanned barcode</string>
+
+    <string name="dialog_camera_title">Camera needed to scan</string>
+    <string name="dialog_camera_body">We only use it to read barcodes and dates. Nothing leaves your phone.</string>
+    <string name="btn_allow_camera">Allow camera</string>
+    <string name="btn_enter_manually">Enter manually</string>
+
+    <!-- Phase 3 Tab & Future Action Placeholders -->
     <string name="stats_tab_title">Statistics</string>
     <string name="stats_tab_placeholder">Waste savings stats &amp; 4-month chart will be enabled in Phase 6.</string>
     <string name="coming_phase_6">History screen arrives in Phase 6.</string>

@@ -3,6 +3,7 @@ package com.iiui.expiryguard.ui
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,8 +79,18 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerLayout) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val isImeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
 
-            binding.fragmentContainer.setPadding(bars.left, bars.top, bars.right, 0)
+            // When the soft keyboard is open (e.g., editing Scan & Add form), hide the bottom
+            // navigation bar and pad the fragment container above the keyboard.
+            binding.bottomBarContainer.visibility = if (isImeVisible) View.GONE else View.VISIBLE
+            binding.fragmentContainer.setPadding(
+                bars.left,
+                bars.top,
+                bars.right,
+                if (isImeVisible) ime.bottom else 0
+            )
             binding.bottomBarContainer.setPadding(
                 bars.left,
                 0,
@@ -189,13 +200,14 @@ class MainActivity : AppCompatActivity() {
         showTabFragment(tab)
     }
 
+    fun onItemSavedFromScan(itemName: String) {
+        selectTab(TAB_HOME)
+        showActionSnackbar(getString(R.string.scan_item_saved_format, itemName))
+    }
+
     private fun showTabFragment(tab: Int) {
         val fragment: Fragment = when (tab) {
-            TAB_SCAN -> TabPlaceholderFragment.newInstance(
-                titleRes = R.string.scan_tab_title,
-                bodyRes = R.string.scan_tab_placeholder,
-                iconRes = R.drawable.ic_scan_focus
-            )
+            TAB_SCAN -> ScanFragment()
             TAB_STATS -> TabPlaceholderFragment.newInstance(
                 titleRes = R.string.stats_tab_title,
                 bodyRes = R.string.stats_tab_placeholder,
