@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
         setupBottomBar()
         setupDrawer()
+        setupFragmentResults()
         setupBackNavigation()
 
         currentTab = savedInstanceState?.getInt(STATE_CURRENT_TAB, TAB_HOME) ?: TAB_HOME
@@ -119,9 +120,19 @@ class MainActivity : AppCompatActivity() {
         binding.navStats.setOnClickListener { selectTab(TAB_STATS) }
     }
 
+    private fun setupFragmentResults() {
+        supportFragmentManager.setFragmentResultListener(
+            RateDialog.REQUEST_RATE_SUBMITTED,
+            this
+        ) { _, _ ->
+            showShellMessage(R.string.rate_submitted_snackbar)
+        }
+    }
+
     private fun setupDrawer() {
         binding.drawerSearchFilter.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_7_search)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            startActivity(SearchFilterActivity.createIntent(this))
         }
         binding.drawerHistory.setOnClickListener {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
@@ -131,13 +142,17 @@ class MainActivity : AppCompatActivity() {
             closeDrawerAndNotify(R.string.coming_phase_8_reminders)
         }
         binding.drawerHelpTips.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_7_help)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            HelpTipsBottomSheetDialogFragment()
+                .show(supportFragmentManager, HelpTipsBottomSheetDialogFragment.TAG)
         }
         binding.drawerRateApp.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_7_rate)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            RateDialog().show(supportFragmentManager, RateDialog.TAG)
         }
         binding.drawerAbout.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_7_about)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            AboutDialog().show(supportFragmentManager, AboutDialog.TAG)
         }
 
         binding.btnDrawerAuth.setOnClickListener {

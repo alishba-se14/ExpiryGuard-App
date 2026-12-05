@@ -232,10 +232,41 @@
     <string name="history_empty_expired_title">No expired items</string>
     <string name="history_empty_expired_body">Great job — none of your active items are past their expiry date.</string>
 
+    <!-- Search & Filter Screen (A2) -->
+    <string name="search_filter_title">Search &amp; Filter</string>
+    <string name="search_hint">Search items by name</string>
+    <string name="action_clear">Clear</string>
+    <string name="search_empty_title">No matching items</string>
+    <string name="search_empty_body">Try another search term or status filter.</string>
+
+    <!-- Help & Tips Bottom Sheet (D3) -->
+    <string name="help_tips_title">Scanning tips</string>
+    <string name="help_step_1">1</string>
+    <string name="help_step_2">2</string>
+    <string name="help_step_3">3</string>
+    <string name="help_step_4">4</string>
+    <string name="help_tip_1">Scan the barcode first.</string>
+    <string name="help_tip_2">Switch to Expiry date mode.</string>
+    <string name="help_tip_3">Use good light, hold steady.</string>
+    <string name="help_tip_4">Always check the date before saving.</string>
+    <string name="help_btn_got_it">Got it</string>
+
+    <!-- Rate ExpiryGuard Dialog (D1) -->
+    <string name="rate_dialog_title">Enjoying ExpiryGuard?</string>
+    <string name="rate_hint_feedback">Tell us more (optional)</string>
+    <string name="rate_btn_later">Later</string>
+    <string name="rate_btn_submit">Submit</string>
+    <string name="rate_submitted_snackbar">Thanks for your feedback!</string>
+    <string name="cd_rating_bar">Rate ExpiryGuard from 1 to 5 stars</string>
+
+    <!-- About Dialog (D2) -->
+    <string name="about_version_format">ExpiryGuard v%1$s</string>
+    <string name="about_authors">Alishba Mehmood · Nawaira Bashir</string>
+    <string name="about_course">MAD IT332 · Fall 2026</string>
+    <string name="about_ai_disclosure">Some code AI-assisted (disclosed)</string>
+    <string name="about_btn_close">Close</string>
+    <string name="cd_about_logo">ExpiryGuard logo</string>
+
     <!-- Future Action Placeholders -->
-    <string name="coming_phase_7_search">Search &amp; Filter screen arrives in Phase 7.</string>
-    <string name="coming_phase_7_help">Help &amp; Tips arrives in Phase 7.</string>
-    <string name="coming_phase_7_rate">Rate ExpiryGuard dialog arrives in Phase 7.</string>
-    <string name="coming_phase_7_about">About dialog arrives in Phase 7.</string>
     <string name="coming_phase_8_reminders">Reminder Settings arrive in Phase 8.</string>
 </resources>

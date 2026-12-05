@@ -125,7 +125,7 @@ class DashboardFragment : Fragment() {
             (activity as? MainActivity)?.openDrawer()
         }
         binding.btnSearch.setOnClickListener {
-            (activity as? MainActivity)?.showShellMessage(R.string.coming_phase_7_search)
+            startActivity(SearchFilterActivity.createIntent(requireContext()))
         }
         binding.btnMore.setOnClickListener { anchor ->
             showOverflowMenu(anchor)
