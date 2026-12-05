@@ -124,7 +124,8 @@ class MainActivity : AppCompatActivity() {
             closeDrawerAndNotify(R.string.coming_phase_7_search)
         }
         binding.drawerHistory.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_6)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            startActivity(HistoryActivity.createIntent(this))
         }
         binding.drawerReminderSettings.setOnClickListener {
             closeDrawerAndNotify(R.string.coming_phase_8_reminders)
@@ -208,11 +209,7 @@ class MainActivity : AppCompatActivity() {
     private fun showTabFragment(tab: Int) {
         val fragment: Fragment = when (tab) {
             TAB_SCAN -> ScanFragment()
-            TAB_STATS -> TabPlaceholderFragment.newInstance(
-                titleRes = R.string.stats_tab_title,
-                bodyRes = R.string.stats_tab_placeholder,
-                iconRes = R.drawable.ic_stats
-            )
+            TAB_STATS -> StatsFragment()
             else -> DashboardFragment()
         }
 

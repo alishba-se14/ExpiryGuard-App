@@ -193,10 +193,46 @@
     <string name="btn_allow_camera">Allow camera</string>
     <string name="btn_enter_manually">Enter manually</string>
 
-    <!-- Phase 3 Tab & Future Action Placeholders -->
+    <!-- Statistics Screen (P4) -->
     <string name="stats_tab_title">Statistics</string>
-    <string name="stats_tab_placeholder">Waste savings stats &amp; 4-month chart will be enabled in Phase 6.</string>
-    <string name="coming_phase_6">History screen arrives in Phase 6.</string>
+    <string name="stats_label_saved">Saved</string>
+    <string name="stats_label_consumed">Consumed</string>
+    <string name="stats_label_expired">Expired</string>
+    <string name="cd_stats_card_format">%1$s: %2$d. Tap to view history.</string>
+    <string name="stats_chart_title">Last 4 months</string>
+    <string name="stats_chart_subtitle">Items consumed per month</string>
+    <string name="stats_chart_empty">Consume items to see your 4-month trend</string>
+    <string name="cd_stats_chart_empty">4-month consumption bar chart with no consumed items yet</string>
+    <string name="cd_stats_chart_summary">4-month consumption chart: %1$s</string>
+    <string name="stats_tap_history_hint">Tap a card to view its history</string>
+    <plurals name="stats_tip_saved">
+        <item quantity="one">You saved %d item from going to waste.</item>
+        <item quantity="other">You saved %d items from going to waste.</item>
+    </plurals>
+    <plurals name="stats_tip_consumed_only">
+        <item quantity="one">You logged %d consumed item. Consume expiring items before their date to count them as saved.</item>
+        <item quantity="other">You logged %d consumed items. Consume expiring items before their date to count them as saved.</item>
+    </plurals>
+    <plurals name="stats_tip_expired_only">
+        <item quantity="one">%d item expired. Turn on reminders to use items before they go bad.</item>
+        <item quantity="other">%d items expired. Turn on reminders to use items before they go bad.</item>
+    </plurals>
+    <string name="stats_tip_empty">Add pantry items and swipe them as consumed before they expire to build your savings.</string>
+
+    <!-- History Screen (A3) -->
+    <string name="history_title">History</string>
+    <string name="history_tab_consumed">Consumed</string>
+    <string name="history_tab_expired">Expired</string>
+    <string name="history_chip_saved">Saved</string>
+    <string name="history_chip_on_time">On time</string>
+    <string name="history_consumed_subtitle_format">%1$s · Consumed %2$s</string>
+    <string name="history_qty_format">Qty %1$d</string>
+    <string name="history_empty_consumed_title">No consumed items yet</string>
+    <string name="history_empty_consumed_body">Swipe an item on the dashboard or mark it consumed from details to track it here.</string>
+    <string name="history_empty_expired_title">No expired items</string>
+    <string name="history_empty_expired_body">Great job — none of your active items are past their expiry date.</string>
+
+    <!-- Future Action Placeholders -->
     <string name="coming_phase_7_search">Search &amp; Filter screen arrives in Phase 7.</string>
     <string name="coming_phase_7_help">Help &amp; Tips arrives in Phase 7.</string>
     <string name="coming_phase_7_rate">Rate ExpiryGuard dialog arrives in Phase 7.</string>
