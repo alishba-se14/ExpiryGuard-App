@@ -300,4 +300,24 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="reminder_time_picker_title">Reminder time</string>
+
+    <!-- Accessibility & Error Fallbacks -->
+    <string name="cd_onboarding_page_format">Slide %1$d of %2$d</string>
+    <string name="cd_pick_expiry_date">Pick expiry date</string>
+    <string name="cd_daily_summary_switch">Toggle daily summary notification</string>
+    <string name="cd_remind_days_spinner">Remind me before days</string>
+    <string name="cd_soon_window_spinner">Expiring Soon window days</string>
+    <string name="error_item_not_found">Item no longer exists.</string>
+    <string name="error_database_action_failed">Action failed. Please try again.</string>
+    <string name="search_pantry_empty_title">Your pantry is empty</string>
+    <string name="search_pantry_empty_body">Add items from Home or Scan to search them here.</string>
+
+    <!-- Hidden Developer Testing Tool (About version long-press) -->
+    <string name="dev_tools_title">Developer testing tools</string>
+    <string name="dev_tools_subtitle">Local QA helper for verifying counts, stats, and reminders.</string>
+    <string name="dev_btn_load_sample">Load sample data</string>
+    <string name="dev_btn_clear_all">Clear all data</string>
+    <string name="dev_sample_loaded_snackbar">Sample data loaded (12 active, 7 consumed)</string>
+    <string name="dev_data_cleared_snackbar">All items and learned products cleared</string>
+    <string name="dev_action_failed_snackbar">Could not update sample database. Please try again.</string>
 </resources>

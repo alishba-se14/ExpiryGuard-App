@@ -96,14 +96,8 @@ class SearchFilterActivity : AppCompatActivity() {
     private fun setupToolbarAndSearch() {
         binding.btnBack.setOnClickListener { finish() }
 
-        binding.btnClear.setOnClickListener {
-            binding.etSearch.setText("")
-            if (selectedStatus != null) {
-                selectedStatus = null
-                binding.chipGroupStatus.check(R.id.chipStatusAll)
-            }
-            loadSearchResults()
-        }
+        binding.btnClear.setOnClickListener { clearAllFilters() }
+        binding.btnClearEmpty.setOnClickListener { clearAllFilters() }
 
         binding.etSearch.doAfterTextChanged {
             loadSearchResults()
@@ -200,15 +194,28 @@ class SearchFilterActivity : AppCompatActivity() {
         popup.showAsDropDown(anchorView, xOffset, yOffset)
     }
 
+    private fun clearAllFilters() {
+        binding.etSearch.setText("")
+        if (selectedStatus != null) {
+            selectedStatus = null
+            binding.chipGroupStatus.check(R.id.chipStatusAll)
+        }
+        loadSearchResults()
+    }
+
     private fun deleteItemById(itemId: Long, itemName: String) {
         AppExecutors.diskIO.execute {
-            db.deleteItem(itemId)
+            val deleted = runCatching { db.deleteItem(itemId) > 0 }.getOrDefault(false)
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
                 loadSearchResults()
                 Snackbar.make(
                     binding.searchRoot,
-                    getString(R.string.deleted_snackbar_format, itemName),
+                    if (deleted) {
+                        getString(R.string.deleted_snackbar_format, itemName)
+                    } else {
+                        getString(R.string.error_database_action_failed)
+                    },
                     Snackbar.LENGTH_SHORT
                 ).show()
             }
@@ -223,12 +230,14 @@ class SearchFilterActivity : AppCompatActivity() {
         val windowDays = prefs.soonWindowDays
 
         AppExecutors.diskIO.execute {
-            val items = db.searchActiveItems(
-                query = query,
-                statusFilter = statusFilter,
-                today = today,
-                soonWindowDays = windowDays
-            )
+            val items = runCatching {
+                db.searchActiveItems(
+                    query = query,
+                    statusFilter = statusFilter,
+                    today = today,
+                    soonWindowDays = windowDays
+                )
+            }.getOrDefault(emptyList())
 
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed || generation != latestSearchGeneration) {
@@ -241,6 +250,16 @@ class SearchFilterActivity : AppCompatActivity() {
                 if (items.isEmpty()) {
                     binding.rvSearchResults.visibility = View.GONE
                     binding.emptyStateContainer.visibility = View.VISIBLE
+                    val filtersActive = query.isNotBlank() || statusFilter != null
+                    if (filtersActive) {
+                        binding.tvEmptyTitle.setText(R.string.search_empty_title)
+                        binding.tvEmptyBody.setText(R.string.search_empty_body)
+                        binding.btnClearEmpty.visibility = View.VISIBLE
+                    } else {
+                        binding.tvEmptyTitle.setText(R.string.search_pantry_empty_title)
+                        binding.tvEmptyBody.setText(R.string.search_pantry_empty_body)
+                        binding.btnClearEmpty.visibility = View.GONE
+                    }
                 } else {
                     binding.rvSearchResults.visibility = View.VISIBLE
                     binding.emptyStateContainer.visibility = View.GONE

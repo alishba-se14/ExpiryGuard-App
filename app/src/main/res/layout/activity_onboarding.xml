@@ -45,14 +45,16 @@
             android:id="@+id/dotOne"
             android:layout_width="22dp"
             android:layout_height="8dp"
-            android:background="@drawable/bg_onboarding_dot_active" />
+            android:background="@drawable/bg_onboarding_dot_active"
+            android:importantForAccessibility="no" />
 
         <View
             android:id="@+id/dotTwo"
             android:layout_width="8dp"
             android:layout_height="8dp"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_onboarding_dot_inactive" />
+            android:background="@drawable/bg_onboarding_dot_inactive"
+            android:importantForAccessibility="no" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton

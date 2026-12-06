@@ -161,6 +161,7 @@
                             android:id="@+id/spinnerRemindDays"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:contentDescription="@string/cd_remind_days_spinner"
                             android:minHeight="48dp"
                             android:spinnerMode="dropdown" />
                     </LinearLayout>
@@ -233,6 +234,7 @@
                             android:id="@+id/switchDailySummary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:contentDescription="@string/cd_daily_summary_switch"
                             android:minHeight="48dp" />
                     </LinearLayout>
 
@@ -264,6 +266,7 @@
                             android:id="@+id/spinnerSoonWindow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:contentDescription="@string/cd_soon_window_spinner"
                             android:minHeight="48dp"
                             android:spinnerMode="dropdown" />
                     </LinearLayout>

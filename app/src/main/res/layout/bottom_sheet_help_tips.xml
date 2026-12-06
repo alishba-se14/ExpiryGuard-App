@@ -30,7 +30,7 @@
             android:background="@drawable/bg_tip_badge"
             android:gravity="center"
             android:text="@string/help_step_1"
-            android:textColor="@color/eg_primary"
+            android:textColor="@color/eg_on_primary_container"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -58,7 +58,7 @@
             android:background="@drawable/bg_tip_badge"
             android:gravity="center"
             android:text="@string/help_step_2"
-            android:textColor="@color/eg_primary"
+            android:textColor="@color/eg_on_primary_container"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -86,7 +86,7 @@
             android:background="@drawable/bg_tip_badge"
             android:gravity="center"
             android:text="@string/help_step_3"
-            android:textColor="@color/eg_primary"
+            android:textColor="@color/eg_on_primary_container"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -114,7 +114,7 @@
             android:background="@drawable/bg_tip_badge"
             android:gravity="center"
             android:text="@string/help_step_4"
-            android:textColor="@color/eg_primary"
+            android:textColor="@color/eg_on_primary_container"
             android:textSize="13sp"
             android:textStyle="bold" />
 

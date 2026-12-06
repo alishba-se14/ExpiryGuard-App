@@ -31,6 +31,7 @@ class AuthActivity : AppCompatActivity() {
     private var fromOnboarding = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Prefs(this).applyTheme()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityAuthBinding.inflate(layoutInflater)
@@ -66,7 +67,13 @@ class AuthActivity : AppCompatActivity() {
         binding.etPassword.doAfterTextChanged { binding.tilPassword.error = null }
         binding.etConfirmPassword.doAfterTextChanged { binding.tilConfirmPassword.error = null }
 
-        setMode(signUp = false)
+        val initialSignUp = savedInstanceState?.getBoolean(STATE_SIGN_UP_MODE, false) ?: false
+        setMode(signUp = initialSignUp)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SIGN_UP_MODE, isSignUpMode)
     }
 
     private fun setMode(signUp: Boolean) {
@@ -219,5 +226,6 @@ class AuthActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FROM_ONBOARDING = "extra_from_onboarding"
+        private const val STATE_SIGN_UP_MODE = "state_sign_up_mode"
     }
 }

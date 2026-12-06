@@ -34,6 +34,7 @@ class OnboardingActivity : AppCompatActivity() {
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Prefs(this).applyTheme()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
@@ -97,6 +98,11 @@ class OnboardingActivity : AppCompatActivity() {
         }
         binding.dotOne.layoutParams = dotOneParams
         binding.dotTwo.layoutParams = dotTwoParams
+        binding.dotsContainer.contentDescription = getString(
+            R.string.cd_onboarding_page_format,
+            position + 1,
+            slides.size
+        )
     }
 
     private fun finishOnboarding() {

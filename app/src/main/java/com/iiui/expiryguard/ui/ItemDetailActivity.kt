@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -122,14 +123,14 @@ class ItemDetailActivity : AppCompatActivity() {
     private fun setupQuantityStepper() {
         binding.tilQuantity.setStartIconOnClickListener {
             val current = binding.etQuantity.text?.toString()?.trim()?.toIntOrNull() ?: 1
-            val next = (current - 1).coerceAtLeast(1)
+            val next = (current - 1).coerceIn(1, 9999)
             binding.etQuantity.setText(next.toString())
             binding.tilQuantity.error = null
         }
 
         binding.tilQuantity.setEndIconOnClickListener {
             val current = binding.etQuantity.text?.toString()?.trim()?.toIntOrNull() ?: 0
-            val next = (current + 1).coerceAtLeast(1)
+            val next = (current + 1).coerceIn(1, 9999)
             binding.etQuantity.setText(next.toString())
             binding.tilQuantity.error = null
         }
@@ -222,10 +223,11 @@ class ItemDetailActivity : AppCompatActivity() {
 
     private fun loadExistingItem(restoreForm: Boolean) {
         AppExecutors.diskIO.execute {
-            val item = db.getItemById(itemId)
+            val item = runCatching { db.getItemById(itemId) }.getOrNull()
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
                 if (item == null) {
+                    Toast.makeText(this, R.string.error_item_not_found, Toast.LENGTH_SHORT).show()
                     finish()
                     return@runOnMain
                 }
@@ -355,33 +357,35 @@ class ItemDetailActivity : AppCompatActivity() {
         binding.btnSave.isEnabled = false
 
         AppExecutors.diskIO.execute {
-            val success = if (isEditMode()) {
-                val existing = loadedItem ?: db.getItemById(itemId)
-                if (existing != null) {
-                    db.updateItem(
-                        existing.copy(
-                            name = nameRaw.trim(),
-                            category = selectedCategory,
-                            quantity = qtyResult.value,
-                            expiryDate = expiryDate,
-                            notes = notesRaw
-                        )
-                    ) > 0
+            val success = runCatching {
+                if (isEditMode()) {
+                    val existing = loadedItem ?: db.getItemById(itemId)
+                    if (existing != null) {
+                        db.updateItem(
+                            existing.copy(
+                                name = nameRaw.trim(),
+                                category = selectedCategory,
+                                quantity = qtyResult.value,
+                                expiryDate = expiryDate,
+                                notes = notesRaw
+                            )
+                        ) > 0
+                    } else {
+                        false
+                    }
                 } else {
-                    false
+                    val newItem = Item(
+                        name = nameRaw.trim(),
+                        category = selectedCategory,
+                        quantity = qtyResult.value,
+                        expiryDate = expiryDate,
+                        notes = notesRaw,
+                        state = ItemState.ACTIVE,
+                        createdAt = System.currentTimeMillis()
+                    )
+                    db.insertItem(newItem) > 0L
                 }
-            } else {
-                val newItem = Item(
-                    name = nameRaw.trim(),
-                    category = selectedCategory,
-                    quantity = qtyResult.value,
-                    expiryDate = expiryDate,
-                    notes = notesRaw,
-                    state = ItemState.ACTIVE,
-                    createdAt = System.currentTimeMillis()
-                )
-                db.insertItem(newItem) > 0L
-            }
+            }.getOrDefault(false)
 
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
@@ -409,16 +413,27 @@ class ItemDetailActivity : AppCompatActivity() {
         val windowDays = prefs.soonWindowDays
 
         AppExecutors.diskIO.execute {
-            db.markItemConsumed(
-                itemId = itemId,
-                nowMillis = nowMillis,
-                today = today,
-                soonWindowDays = windowDays
-            )
+            val ok = runCatching {
+                db.markItemConsumed(
+                    itemId = itemId,
+                    nowMillis = nowMillis,
+                    today = today,
+                    soonWindowDays = windowDays
+                )
+            }.isSuccess
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
-                setResult(RESULT_OK)
-                finish()
+                if (ok) {
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    binding.btnMarkConsumed.isEnabled = true
+                    Snackbar.make(
+                        binding.detailRoot,
+                        R.string.error_database_action_failed,
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }
@@ -436,11 +451,19 @@ class ItemDetailActivity : AppCompatActivity() {
 
     private fun deleteCurrentItem() {
         AppExecutors.diskIO.execute {
-            db.deleteItem(itemId)
+            val ok = runCatching { db.deleteItem(itemId) > 0 }.getOrDefault(false)
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
-                setResult(RESULT_OK)
-                finish()
+                if (ok) {
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    Snackbar.make(
+                        binding.detailRoot,
+                        R.string.error_database_action_failed,
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

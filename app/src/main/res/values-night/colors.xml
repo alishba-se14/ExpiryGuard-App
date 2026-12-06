@@ -2,6 +2,7 @@
 <resources>
     <!-- Dark mode surface & text overrides -->
     <color name="eg_primary_light">#173A3D</color>
+    <color name="eg_on_primary_container">@color/eg_text_primary</color>
     <color name="eg_background">#101716</color>
     <color name="eg_surface">#1C2625</color>
     <color name="eg_surface_variant">#263332</color>

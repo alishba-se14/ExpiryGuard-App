@@ -316,21 +316,27 @@ class DashboardFragment : Fragment() {
         val windowDays = prefs.soonWindowDays
 
         AppExecutors.diskIO.execute {
-            db.markItemConsumed(
-                itemId = item.id,
-                nowMillis = nowMillis,
-                today = today,
-                soonWindowDays = windowDays
-            )
+            val ok = runCatching {
+                db.markItemConsumed(
+                    itemId = item.id,
+                    nowMillis = nowMillis,
+                    today = today,
+                    soonWindowDays = windowDays
+                )
+            }.isSuccess
             AppExecutors.runOnMain {
                 if (_binding == null || !isAdded) return@runOnMain
                 loadDashboardData()
+                if (!ok) {
+                    (activity as? MainActivity)?.showShellMessage(R.string.error_database_action_failed)
+                    return@runOnMain
+                }
                 (activity as? MainActivity)?.showActionSnackbar(
                     message = getString(R.string.consumed_snackbar_format, item.name),
                     actionLabel = getString(R.string.action_undo),
                     onAction = {
                         AppExecutors.diskIO.execute {
-                            db.undoConsumeItem(item.id)
+                            runCatching { db.undoConsumeItem(item.id) }
                             AppExecutors.runOnMain {
                                 if (_binding != null && isAdded) {
                                     loadDashboardData()
@@ -371,13 +377,16 @@ class DashboardFragment : Fragment() {
 
     private fun deleteItemById(itemId: Long, itemName: String) {
         AppExecutors.diskIO.execute {
-            db.deleteItem(itemId)
+            val ok = runCatching { db.deleteItem(itemId) > 0 }.getOrDefault(false)
             AppExecutors.runOnMain {
                 if (_binding == null || !isAdded) return@runOnMain
                 loadDashboardData()
-                (activity as? MainActivity)?.showActionSnackbar(
-                    message = getString(R.string.deleted_snackbar_format, itemName)
-                )
+                val msg = if (ok) {
+                    getString(R.string.deleted_snackbar_format, itemName)
+                } else {
+                    getString(R.string.error_database_action_failed)
+                }
+                (activity as? MainActivity)?.showActionSnackbar(message = msg)
             }
         }
     }

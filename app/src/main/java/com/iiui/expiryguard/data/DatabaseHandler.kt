@@ -464,6 +464,261 @@ class DatabaseHandler private constructor(context: Context) :
         }
     }
 
+    /**
+     * Seeds the exact Section 5 relative-date test dataset (for window N = 7, remind D = 3):
+     * - 12 ACTIVE items: 4 Safe, 5 Soon (including today and +7; 1 snoozed to future date), 3 Expired,
+     *   spanning all 3 categories (Grocery, Medicine, Household).
+     * - 7 CONSUMED items: 6 in the last 4 months distributed 2, 1, 2, 1 (oldest -> newest), plus 1
+     *   older than 4 months; 4 of the 7 marked consumedWhileSoon = true (Saved).
+     * - Reminders query for D = 3 returns exactly Milk and Yogurt.
+     */
+    fun seedSampleData(today: LocalDate = LocalDate.now()) {
+        val zone = ZoneId.systemDefault()
+        val monthStart = today.withDayOfMonth(1)
+        val nowMs = System.currentTimeMillis()
+
+        val activeSeedItems = listOf(
+            // Soon (5): +0 (Milk - due for reminder), +3 (Yogurt - due for reminder), +1, +5 (snoozed +2), +7
+            Item(
+                name = "Milk",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = today,
+                barcode = "8964001000011",
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 600_000L
+            ),
+            Item(
+                name = "Yogurt",
+                category = Category.GROCERY,
+                quantity = 2,
+                expiryDate = today.plusDays(3),
+                barcode = "8964001000028",
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 550_000L
+            ),
+            Item(
+                name = "Bread",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = today.plusDays(1),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 500_000L
+            ),
+            Item(
+                name = "Cough Syrup",
+                category = Category.MEDICINE,
+                quantity = 1,
+                expiryDate = today.plusDays(5),
+                snoozedUntil = today.plusDays(2),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 450_000L
+            ),
+            Item(
+                name = "Dish Soap",
+                category = Category.HOUSEHOLD,
+                quantity = 1,
+                expiryDate = today.plusDays(7),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 400_000L
+            ),
+            // Safe (4)
+            Item(
+                name = "Vitamin C",
+                category = Category.MEDICINE,
+                quantity = 1,
+                expiryDate = today.plusDays(45),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 350_000L
+            ),
+            Item(
+                name = "Laundry Pods",
+                category = Category.HOUSEHOLD,
+                quantity = 1,
+                expiryDate = today.plusDays(60),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 300_000L
+            ),
+            Item(
+                name = "Olive Oil",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = today.plusDays(90),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 250_000L
+            ),
+            Item(
+                name = "Rice 5kg",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = today.plusDays(180),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 200_000L
+            ),
+            // Expired (3)
+            Item(
+                name = "Cheese",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = today.minusDays(1),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 150_000L
+            ),
+            Item(
+                name = "Paracetamol",
+                category = Category.MEDICINE,
+                quantity = 1,
+                expiryDate = today.minusDays(2),
+                notes = "Keep in cool dry place",
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 100_000L
+            ),
+            Item(
+                name = "Bleach",
+                category = Category.HOUSEHOLD,
+                quantity = 1,
+                expiryDate = today.minusDays(5),
+                state = ItemState.ACTIVE,
+                createdAt = nowMs - 50_000L
+            )
+        )
+
+        fun monthInstantMs(monthsAgo: Long, dayOffset: Long, plusMinutes: Long = 600L): Long {
+            return monthStart.minusMonths(monthsAgo)
+                .plusDays(dayOffset)
+                .atStartOfDay(zone)
+                .plusMinutes(plusMinutes)
+                .toInstant()
+                .toEpochMilli()
+        }
+
+        val consumedSeedItems = listOf(
+            // Month -3 (2 items)
+            Item(
+                name = "Oats",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = monthStart.minusMonths(3).plusDays(5),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(3, 2),
+                consumedWhileSoon = true,
+                createdAt = monthInstantMs(3, 0)
+            ),
+            Item(
+                name = "Eggs",
+                category = Category.GROCERY,
+                quantity = 6,
+                expiryDate = monthStart.minusMonths(3).plusDays(20),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(3, 5),
+                consumedWhileSoon = false,
+                createdAt = monthInstantMs(3, 0)
+            ),
+            // Month -2 (1 item)
+            Item(
+                name = "Ibuprofen",
+                category = Category.MEDICINE,
+                quantity = 1,
+                expiryDate = monthStart.minusMonths(2).plusDays(6),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(2, 3),
+                consumedWhileSoon = true,
+                createdAt = monthInstantMs(2, 0)
+            ),
+            // Month -1 (2 items)
+            Item(
+                name = "Butter",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = monthStart.minusMonths(1).plusDays(7),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(1, 4),
+                consumedWhileSoon = true,
+                createdAt = monthInstantMs(1, 0)
+            ),
+            Item(
+                name = "Glass Cleaner",
+                category = Category.HOUSEHOLD,
+                quantity = 1,
+                expiryDate = monthStart.minusMonths(1).plusDays(25),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(1, 8),
+                consumedWhileSoon = false,
+                createdAt = monthInstantMs(1, 0)
+            ),
+            // Current month (1 item; +10m from 1st of month guarantees >= startMs and <= now)
+            Item(
+                name = "Orange Juice",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = monthStart.plusDays(3),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(0, 0, plusMinutes = 10L),
+                consumedWhileSoon = true,
+                createdAt = monthInstantMs(1, 15)
+            ),
+            // Older than 4 months (1 item)
+            Item(
+                name = "Honey",
+                category = Category.GROCERY,
+                quantity = 1,
+                expiryDate = monthStart.minusMonths(5).plusDays(20),
+                state = ItemState.CONSUMED,
+                consumedAt = monthInstantMs(5, 6),
+                consumedWhileSoon = false,
+                createdAt = monthInstantMs(5, 0)
+            )
+        )
+
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(TABLE_ITEMS, null, null)
+            db.delete(TABLE_PRODUCTS, null, null)
+
+            (activeSeedItems + consumedSeedItems).forEach { item ->
+                insertItemWithDb(db, item)
+            }
+
+            saveProductWithDb(db, Product("8964001000011", "Milk", Category.GROCERY))
+            saveProductWithDb(db, Product("8964001000028", "Yogurt", Category.GROCERY))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun insertItemWithDb(db: SQLiteDatabase, item: Item): Long {
+        val values = ContentValues().apply {
+            put(COL_NAME, item.name.trim())
+            put(COL_CATEGORY, item.category.dbValue)
+            put(COL_QUANTITY, item.quantity)
+            put(COL_EXPIRY_DATE, item.expiryDate.toString())
+            if (item.barcode.isNullOrBlank()) putNull(COL_BARCODE) else put(COL_BARCODE, item.barcode.trim())
+            if (item.notes.isNullOrBlank()) putNull(COL_NOTES) else put(COL_NOTES, item.notes.trim())
+            put(COL_STATE, item.state.dbValue)
+            if (item.consumedAt == null) putNull(COL_CONSUMED_AT) else put(COL_CONSUMED_AT, item.consumedAt)
+            put(COL_CONSUMED_WHILE_SOON, if (item.consumedWhileSoon) 1 else 0)
+            if (item.snoozedUntil == null) putNull(COL_SNOOZED_UNTIL) else put(COL_SNOOZED_UNTIL, item.snoozedUntil.toString())
+            put(COL_CREATED_AT, item.createdAt)
+        }
+        return db.insert(TABLE_ITEMS, null, values)
+    }
+
+    private fun saveProductWithDb(db: SQLiteDatabase, product: Product): Long {
+        val values = ContentValues().apply {
+            put(COL_BARCODE, product.barcode.trim())
+            put(COL_NAME, product.name.trim())
+            put(COL_CATEGORY, product.category.dbValue)
+        }
+        return db.insertWithOnConflict(
+            TABLE_PRODUCTS,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
     // -------------------------------------------------------------------------
     // Cursor Mappers
     // -------------------------------------------------------------------------

@@ -162,7 +162,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_search"
-                    app:tint="@color/eg_primary" />
+                    app:tint="@color/eg_on_primary_container" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
@@ -185,6 +185,15 @@
                 android:text="@string/search_empty_body"
                 android:textColor="@color/eg_text_secondary"
                 android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClearEmpty"
+                style="@style/Widget.ExpiryGuard.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/action_clear_filters"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 

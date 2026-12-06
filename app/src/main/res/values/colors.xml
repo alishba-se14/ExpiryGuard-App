@@ -5,6 +5,7 @@
     <color name="eg_primary_dark">#0A5A62</color>
     <color name="eg_primary_light">#D7EEF0</color>
     <color name="eg_on_primary">#FFFFFF</color>
+    <color name="eg_on_primary_container">@color/eg_primary_dark</color>
 
     <!-- Light surface & text tokens -->
     <color name="eg_background">#F6F8F7</color>

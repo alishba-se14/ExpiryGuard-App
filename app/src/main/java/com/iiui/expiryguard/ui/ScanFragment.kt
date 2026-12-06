@@ -270,14 +270,14 @@ class ScanFragment : Fragment() {
 
         binding.tilQuantity.setStartIconOnClickListener {
             val current = binding.etQuantity.text?.toString()?.trim()?.toIntOrNull() ?: 1
-            val next = (current - 1).coerceAtLeast(1)
+            val next = (current - 1).coerceIn(1, 9999)
             binding.etQuantity.setText(next.toString())
             binding.tilQuantity.error = null
         }
 
         binding.tilQuantity.setEndIconOnClickListener {
             val current = binding.etQuantity.text?.toString()?.trim()?.toIntOrNull() ?: 0
-            val next = (current + 1).coerceAtLeast(1)
+            val next = (current + 1).coerceIn(1, 9999)
             binding.etQuantity.setText(next.toString())
             binding.tilQuantity.error = null
         }
@@ -647,26 +647,29 @@ class ScanFragment : Fragment() {
         binding.btnSave.isEnabled = false
 
         AppExecutors.diskIO.execute {
-            val newItem = Item(
-                name = trimmedName,
-                category = selectedCategory,
-                quantity = qtyResult.value,
-                expiryDate = expiryDate,
-                barcode = barcodeToSave,
-                state = ItemState.ACTIVE,
-                createdAt = System.currentTimeMillis()
-            )
-            val insertedId = db.insertItem(newItem)
-            if (insertedId > 0L && barcodeToSave != null) {
-                // Remember barcode -> name & category mapping for future scans
-                db.saveProduct(
-                    Product(
-                        barcode = barcodeToSave,
-                        name = trimmedName,
-                        category = selectedCategory
-                    )
+            val insertedId = runCatching {
+                val newItem = Item(
+                    name = trimmedName,
+                    category = selectedCategory,
+                    quantity = qtyResult.value,
+                    expiryDate = expiryDate,
+                    barcode = barcodeToSave,
+                    state = ItemState.ACTIVE,
+                    createdAt = System.currentTimeMillis()
                 )
-            }
+                val id = db.insertItem(newItem)
+                if (id > 0L && barcodeToSave != null) {
+                    // Remember barcode -> name & category mapping for future scans
+                    db.saveProduct(
+                        Product(
+                            barcode = barcodeToSave,
+                            name = trimmedName,
+                            category = selectedCategory
+                        )
+                    )
+                }
+                id
+            }.getOrDefault(-1L)
 
             AppExecutors.runOnMain {
                 if (_binding == null || !isAdded) return@runOnMain

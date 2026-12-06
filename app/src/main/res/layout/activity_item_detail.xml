@@ -200,6 +200,7 @@
                 android:hint="@string/hint_expiry_date"
                 app:helperTextEnabled="true"
                 app:helperTextTextColor="@color/eg_status_expired"
+                app:startIconContentDescription="@string/cd_pick_expiry_date"
                 app:startIconDrawable="@drawable/ic_calendar"
                 app:startIconTint="@color/eg_text_secondary">
 

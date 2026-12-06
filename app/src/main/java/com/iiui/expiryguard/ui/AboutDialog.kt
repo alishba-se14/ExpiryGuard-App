@@ -21,6 +21,12 @@ class AboutDialog : DialogFragment() {
             R.string.about_version_format,
             BuildConfig.VERSION_NAME
         )
+        binding.tvAboutVersion.setOnLongClickListener {
+            val manager = parentFragmentManager
+            dismiss()
+            DevToolsDialog().show(manager, DevToolsDialog.TAG)
+            true
+        }
         binding.btnClose.setOnClickListener { dismiss() }
 
         return Dialog(requireContext()).apply {

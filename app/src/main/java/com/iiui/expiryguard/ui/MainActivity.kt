@@ -171,6 +171,21 @@ class MainActivity : AppCompatActivity() {
         ) { _, _ ->
             showShellMessage(R.string.rate_submitted_snackbar)
         }
+
+        supportFragmentManager.setFragmentResultListener(
+            DevToolsDialog.REQUEST_DATA_CHANGED,
+            this
+        ) { _, bundle ->
+            val msgRes = bundle.getInt(
+                DevToolsDialog.RESULT_MESSAGE_RES,
+                R.string.dev_sample_loaded_snackbar
+            )
+            when (val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)) {
+                is DashboardFragment -> current.loadDashboardData()
+                is StatsFragment -> current.loadStats()
+            }
+            showShellMessage(msgRes)
+        }
     }
 
     private fun setupDrawer() {

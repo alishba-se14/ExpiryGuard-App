@@ -105,11 +105,13 @@ class HistoryActivity : AppCompatActivity() {
         val isExpiredTab = selectedTab == TAB_EXPIRED
 
         AppExecutors.diskIO.execute {
-            val items = if (isExpiredTab) {
-                db.getExpiredHistory(today)
-            } else {
-                db.getConsumedHistory()
-            }
+            val items = runCatching {
+                if (isExpiredTab) {
+                    db.getExpiredHistory(today)
+                } else {
+                    db.getConsumedHistory()
+                }
+            }.getOrDefault(emptyList())
 
             AppExecutors.runOnMain {
                 if (isFinishing || isDestroyed) return@runOnMain
@@ -121,10 +123,14 @@ class HistoryActivity : AppCompatActivity() {
                     binding.emptyStateContainer.visibility = View.VISIBLE
                     if (isExpiredTab) {
                         binding.ivEmptyIcon.setImageResource(R.drawable.ic_status_safe)
+                        binding.ivEmptyIcon.imageTintList =
+                            ContextCompat.getColorStateList(this, R.color.eg_status_safe)
                         binding.tvEmptyTitle.setText(R.string.history_empty_expired_title)
                         binding.tvEmptyBody.setText(R.string.history_empty_expired_body)
                     } else {
                         binding.ivEmptyIcon.setImageResource(R.drawable.ic_history)
+                        binding.ivEmptyIcon.imageTintList =
+                            ContextCompat.getColorStateList(this, R.color.eg_on_primary_container)
                         binding.tvEmptyTitle.setText(R.string.history_empty_consumed_title)
                         binding.tvEmptyBody.setText(R.string.history_empty_consumed_body)
                     }

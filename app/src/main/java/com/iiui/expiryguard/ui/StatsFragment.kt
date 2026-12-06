@@ -66,7 +66,7 @@ class StatsFragment : Fragment() {
         startActivity(HistoryActivity.createIntent(requireContext(), initialTab))
     }
 
-    private fun loadStats() {
+    fun loadStats() {
         val ctx = context ?: return
         val today = LocalDate.now()
 
