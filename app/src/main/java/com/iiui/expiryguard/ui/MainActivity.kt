@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private val reminderSettingsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        syncDrawerNotificationsSwitch()
         if (result.resultCode == RESULT_OK) {
             showShellMessage(R.string.reminder_saved_snackbar)
         }
@@ -108,6 +109,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshDrawerProfile()
+        syncDrawerNotificationsSwitch()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -184,6 +186,10 @@ class MainActivity : AppCompatActivity() {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
             reminderSettingsLauncher.launch(ReminderSettingsActivity.createIntent(this))
         }
+        binding.drawerNotifications.setOnClickListener {
+            binding.switchDrawerNotifications.toggle()
+        }
+        syncDrawerNotificationsSwitch()
         binding.drawerHelpTips.setOnClickListener {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
             HelpTipsBottomSheetDialogFragment()
@@ -270,6 +276,7 @@ class MainActivity : AppCompatActivity() {
      * If denied, notifications stay off and ReminderSettingsActivity displays the Enable banner.
      */
     fun maybeRequestNotificationPermissionOnFirstSave() {
+        if (!prefs.notificationsEnabled) return
         if (prefs.notifPermissionAsked) return
         prefs.notifPermissionAsked = true
 
@@ -285,6 +292,24 @@ class MainActivity : AppCompatActivity() {
         }
         NotificationHelper.ensureChannels(this)
         ReminderScheduler.ensureScheduled(this)
+    }
+
+    private fun syncDrawerNotificationsSwitch() {
+        binding.switchDrawerNotifications.setOnCheckedChangeListener(null)
+        binding.switchDrawerNotifications.isChecked = prefs.notificationsEnabled
+        binding.switchDrawerNotifications.setOnCheckedChangeListener { _, isChecked ->
+            handleDrawerNotificationsToggle(isChecked)
+        }
+    }
+
+    private fun handleDrawerNotificationsToggle(enabled: Boolean) {
+        ReminderScheduler.setNotificationsEnabled(this, enabled)
+        if (enabled && !NotificationHelper.hasNotificationPermission(this)) {
+            // Do not fail silently when OS notification permission is denied:
+            // open Reminder Settings where the permission banner and Enable button are displayed.
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            reminderSettingsLauncher.launch(ReminderSettingsActivity.createIntent(this))
+        }
     }
 
     private fun extractStatusFilter(intent: Intent?): ExpiryStatus? {

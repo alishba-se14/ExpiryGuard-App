@@ -19,11 +19,31 @@ object ReminderScheduler {
     private const val REQUEST_CODE_DAILY_REMINDER = 4001
 
     /**
+     * Enables or disables app notifications consistently from both the drawer switch
+     * and Reminder Settings without duplicating scheduling/cancellation logic.
+     */
+    fun setNotificationsEnabled(context: Context, enabled: Boolean) {
+        val appContext = context.applicationContext
+        Prefs(appContext).notificationsEnabled = enabled
+        if (enabled) {
+            NotificationHelper.ensureChannels(appContext)
+            scheduleDailyReminder(appContext)
+        } else {
+            cancelDailyReminder(appContext)
+            NotificationHelper.cancelDailySummary(appContext)
+        }
+    }
+
+    /**
      * Schedules the next daily reminder for today at the user's configured time if it has not
-     * passed yet, or tomorrow at that time otherwise.
+     * passed yet, or tomorrow at that time otherwise. Cancels the alarm if notifications are OFF.
      */
     fun scheduleDailyReminder(context: Context) {
         val prefs = Prefs(context)
+        if (!prefs.notificationsEnabled) {
+            cancelDailyReminder(context)
+            return
+        }
         val now = ZonedDateTime.now(ZoneId.systemDefault())
         var triggerTime = now
             .withHour(prefs.reminderHour)
@@ -44,6 +64,10 @@ object ReminderScheduler {
      */
     fun scheduleNextDayReminder(context: Context) {
         val prefs = Prefs(context)
+        if (!prefs.notificationsEnabled) {
+            cancelDailyReminder(context)
+            return
+        }
         val tomorrowTrigger = LocalDate.now()
             .plusDays(1)
             .atTime(prefs.reminderHour, prefs.reminderMinute)
@@ -53,9 +77,13 @@ object ReminderScheduler {
     }
 
     /**
-     * Schedules the daily reminder only if no alarm PendingIntent is currently registered.
+     * Schedules the daily reminder only if notifications are ON and no alarm PendingIntent is registered.
      */
     fun ensureScheduled(context: Context) {
+        if (!Prefs(context).notificationsEnabled) {
+            cancelDailyReminder(context)
+            return
+        }
         val existing = PendingIntent.getBroadcast(
             context.applicationContext,
             REQUEST_CODE_DAILY_REMINDER,
@@ -65,6 +93,22 @@ object ReminderScheduler {
         if (existing == null) {
             scheduleDailyReminder(context)
         }
+    }
+
+    /**
+     * Cancels any scheduled reminder alarm and clears its PendingIntent registration.
+     */
+    fun cancelDailyReminder(context: Context) {
+        val appContext = context.applicationContext
+        val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val existing = PendingIntent.getBroadcast(
+            appContext,
+            REQUEST_CODE_DAILY_REMINDER,
+            Intent(appContext, ReminderReceiver::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        ) ?: return
+        alarmManager.cancel(existing)
+        existing.cancel()
     }
 
     private fun scheduleAtMillis(context: Context, triggerAtMillis: Long) {

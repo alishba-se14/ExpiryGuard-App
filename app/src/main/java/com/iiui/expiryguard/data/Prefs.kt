@@ -67,6 +67,11 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(KEY_NOTIF_PERMISSION_ASKED, false)
         set(value) = prefs.edit().putBoolean(KEY_NOTIF_PERMISSION_ASKED, value).apply()
 
+    /** Master notifications switch stored in SharedPreferences (default ON). */
+    var notificationsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, value).apply()
+
     /** Logged-in local user id, or NO_USER (-1L) for Guest mode. */
     var loggedInUserId: Long
         get() = prefs.getLong(KEY_LOGGED_IN_USER_ID, NO_USER)
@@ -107,6 +112,7 @@ class Prefs(context: Context) {
         private const val KEY_SORT_ORDER = "sort_order"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_NOTIF_PERMISSION_ASKED = "notif_permission_asked"
+        private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
         private const val KEY_LOGGED_IN_USER_ID = "logged_in_user_id"
         private const val KEY_RATING_VALUE = "rating_value"
         private const val KEY_RATING_FEEDBACK = "rating_feedback"

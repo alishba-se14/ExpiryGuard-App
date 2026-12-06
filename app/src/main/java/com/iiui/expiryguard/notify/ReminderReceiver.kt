@@ -21,14 +21,18 @@ class ReminderReceiver : BroadcastReceiver() {
 
         AppExecutors.diskIO.execute {
             try {
-                // Always reschedule for tomorrow even if notifications are currently turned off
+                val prefs = Prefs(appContext)
+                if (!prefs.notificationsEnabled) {
+                    return@execute
+                }
+
+                // Always reschedule for tomorrow when enabled, even if OS permission is temporarily off
                 ReminderScheduler.scheduleNextDayReminder(appContext)
 
                 if (!NotificationHelper.hasNotificationPermission(appContext)) {
                     return@execute
                 }
 
-                val prefs = Prefs(appContext)
                 val db = DatabaseHandler.getInstance(appContext)
                 val today = LocalDate.now()
 

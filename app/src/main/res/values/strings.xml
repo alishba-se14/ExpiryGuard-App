@@ -93,6 +93,8 @@
     <string name="drawer_search_filter">Search &amp; Filter</string>
     <string name="drawer_history">History</string>
     <string name="drawer_reminder_settings">Reminder Settings</string>
+    <string name="drawer_notifications">Notifications</string>
+    <string name="cd_notifications_switch">Toggle expiry notifications on or off</string>
     <string name="drawer_help_tips">Help &amp; Tips</string>
     <string name="drawer_rate_app">Rate ExpiryGuard</string>
     <string name="drawer_about">About</string>

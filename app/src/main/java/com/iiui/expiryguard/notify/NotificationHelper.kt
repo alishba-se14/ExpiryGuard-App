@@ -8,11 +8,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.iiui.expiryguard.R
+import com.iiui.expiryguard.data.Prefs
 import com.iiui.expiryguard.logic.RelativeDateFormatter
 import com.iiui.expiryguard.logic.StatusCalculator
 import com.iiui.expiryguard.model.DashboardCounts
@@ -73,6 +76,24 @@ object NotificationHelper {
         return runtimeGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
+    fun openAppNotificationSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        val launched = runCatching {
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+
+        if (!launched) {
+            val fallback = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", context.packageName, null)
+            )
+            context.startActivity(fallback)
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun showItemReminder(
         context: Context,
@@ -80,7 +101,7 @@ object NotificationHelper {
         today: LocalDate,
         soonWindowDays: Int
     ) {
-        if (!hasNotificationPermission(context)) return
+        if (!Prefs(context).notificationsEnabled || !hasNotificationPermission(context)) return
         ensureChannels(context)
 
         val notificationId = itemNotificationId(item.id)
@@ -151,7 +172,7 @@ object NotificationHelper {
 
     @SuppressLint("MissingPermission")
     fun showDailySummary(context: Context, counts: DashboardCounts) {
-        if (!hasNotificationPermission(context)) return
+        if (!Prefs(context).notificationsEnabled || !hasNotificationPermission(context)) return
         if (counts.expired <= 0 && counts.soon <= 0) return
         ensureChannels(context)
 
@@ -185,6 +206,10 @@ object NotificationHelper {
     fun cancelNotification(context: Context, notificationId: Int) {
         if (notificationId <= 0) return
         NotificationManagerCompat.from(context).cancel(notificationId)
+    }
+
+    fun cancelDailySummary(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID_SUMMARY)
     }
 
     private fun itemNotificationId(itemId: Long): Int {

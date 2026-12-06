@@ -2,9 +2,7 @@ package com.iiui.expiryguard.ui
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.ArrayAdapter
@@ -57,6 +55,7 @@ class ReminderSettingsActivity : AppCompatActivity() {
 
         setupToolbar()
         setupPermissionBanner()
+        setupNotificationsRow()
         setupSpinners()
         setupTimePicker()
         setupDailySummaryRow()
@@ -86,7 +85,7 @@ class ReminderSettingsActivity : AppCompatActivity() {
 
     private fun setupPermissionBanner() {
         binding.cardPermissionBanner.setOnClickListener {
-            openAppNotificationSettings()
+            NotificationHelper.openAppNotificationSettings(this)
         }
     }
 
@@ -95,21 +94,12 @@ class ReminderSettingsActivity : AppCompatActivity() {
         binding.cardPermissionBanner.visibility = if (permitted) View.GONE else View.VISIBLE
     }
 
-    private fun openAppNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    private fun setupNotificationsRow() {
+        binding.rowNotifications.setOnClickListener {
+            binding.switchNotifications.toggle()
         }
-        val launched = runCatching {
-            startActivity(intent)
-            true
-        }.getOrDefault(false)
-
-        if (!launched) {
-            val fallback = Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", packageName, null)
-            )
-            startActivity(fallback)
+        binding.switchNotifications.setOnCheckedChangeListener { _, _ ->
+            updatePermissionBanner()
         }
     }
 
@@ -180,6 +170,7 @@ class ReminderSettingsActivity : AppCompatActivity() {
         }
         binding.spinnerSoonWindow.setSelection(windowIndex)
 
+        binding.switchNotifications.isChecked = prefs.notificationsEnabled
         binding.switchDailySummary.isChecked = prefs.dailySummaryEnabled
         updateTimeLabel()
     }
@@ -207,8 +198,7 @@ class ReminderSettingsActivity : AppCompatActivity() {
             prefs.dailySummaryEnabled = binding.switchDailySummary.isChecked
             prefs.soonWindowDays = soonWindow
 
-            NotificationHelper.ensureChannels(this)
-            ReminderScheduler.scheduleDailyReminder(this)
+            ReminderScheduler.setNotificationsEnabled(this, binding.switchNotifications.isChecked)
 
             setResult(RESULT_OK)
             finish()
