@@ -1,5 +1,6 @@
 package com.iiui.expiryguard.ui
 
+import android.app.Activity
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
@@ -47,12 +49,23 @@ class DashboardFragment : Fragment() {
     private var selectedStatus: ExpiryStatus? = null
     private var activePopup: PopupWindow? = null
 
+    private val addItemLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            (activity as? MainActivity)?.maybeRequestNotificationPermissionOnFirstSave()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {
             selectedCategory = savedInstanceState.getString(STATE_CATEGORY)
                 ?.let { runCatching { Category.valueOf(it) }.getOrNull() }
             selectedStatus = savedInstanceState.getString(STATE_STATUS)
+                ?.let { runCatching { ExpiryStatus.valueOf(it) }.getOrNull() }
+        } else {
+            selectedStatus = arguments?.getString(ARG_INITIAL_STATUS)
                 ?.let { runCatching { ExpiryStatus.valueOf(it) }.getOrNull() }
         }
     }
@@ -142,6 +155,14 @@ class DashboardFragment : Fragment() {
         selectedStatus = if (selectedStatus == status) null else status
         updateTileSelectionUi()
         loadDashboardData()
+    }
+
+    fun applyStatusFilter(status: ExpiryStatus?) {
+        selectedStatus = status
+        if (_binding != null && isAdded) {
+            updateTileSelectionUi()
+            loadDashboardData()
+        }
     }
 
     private fun updateTileSelectionUi() {
@@ -363,7 +384,7 @@ class DashboardFragment : Fragment() {
 
     private fun setupFabAndEmptyActions() {
         binding.fabAdd.setOnClickListener {
-            startActivity(ItemDetailActivity.createAddIntent(requireContext()))
+            addItemLauncher.launch(ItemDetailActivity.createAddIntent(requireContext()))
         }
         binding.btnClearFilters.setOnClickListener {
             selectedStatus = null
@@ -500,7 +521,18 @@ class DashboardFragment : Fragment() {
     }
 
     companion object {
+        private const val ARG_INITIAL_STATUS = "arg_initial_status"
         private const val STATE_CATEGORY = "state_category"
         private const val STATE_STATUS = "state_status"
+
+        fun newInstance(initialStatus: ExpiryStatus? = null): DashboardFragment {
+            return DashboardFragment().apply {
+                if (initialStatus != null) {
+                    arguments = Bundle().apply {
+                        putString(ARG_INITIAL_STATUS, initialStatus.name)
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,7 +1,11 @@
 package com.iiui.expiryguard.ui
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
@@ -21,6 +25,9 @@ import com.iiui.expiryguard.data.AppExecutors
 import com.iiui.expiryguard.data.DatabaseHandler
 import com.iiui.expiryguard.data.Prefs
 import com.iiui.expiryguard.databinding.ActivityMainBinding
+import com.iiui.expiryguard.model.ExpiryStatus
+import com.iiui.expiryguard.notify.NotificationHelper
+import com.iiui.expiryguard.notify.ReminderScheduler
 
 /**
  * Main application shell hosting:
@@ -33,11 +40,29 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: Prefs
     private var currentTab: Int = TAB_HOME
+    private var pendingStatusFilter: ExpiryStatus? = null
 
     private val authLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
         refreshDrawerProfile()
+    }
+
+    private val reminderSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            showShellMessage(R.string.reminder_saved_snackbar)
+        }
+    }
+
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            NotificationHelper.ensureChannels(this)
+            ReminderScheduler.ensureScheduled(this)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,18 +74,35 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        NotificationHelper.ensureChannels(this)
+        ReminderScheduler.ensureScheduled(this)
+
         applyWindowInsets()
         setupBottomBar()
         setupDrawer()
         setupFragmentResults()
         setupBackNavigation()
 
-        currentTab = savedInstanceState?.getInt(STATE_CURRENT_TAB, TAB_HOME) ?: TAB_HOME
+        val launchFilter = extractStatusFilter(intent)
         if (savedInstanceState == null) {
+            if (launchFilter != null) {
+                currentTab = TAB_HOME
+                pendingStatusFilter = launchFilter
+            } else {
+                currentTab = TAB_HOME
+            }
             showTabFragment(currentTab)
         } else {
+            currentTab = savedInstanceState.getInt(STATE_CURRENT_TAB, TAB_HOME)
             updateBottomBarSelection(currentTab)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val requestedFilter = extractStatusFilter(intent) ?: return
+        applyDashboardFilterFromIntent(requestedFilter)
     }
 
     override fun onResume() {
@@ -139,7 +181,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(HistoryActivity.createIntent(this))
         }
         binding.drawerReminderSettings.setOnClickListener {
-            closeDrawerAndNotify(R.string.coming_phase_8_reminders)
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            reminderSettingsLauncher.launch(ReminderSettingsActivity.createIntent(this))
         }
         binding.drawerHelpTips.setOnClickListener {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
@@ -219,13 +262,60 @@ class MainActivity : AppCompatActivity() {
     fun onItemSavedFromScan(itemName: String) {
         selectTab(TAB_HOME)
         showActionSnackbar(getString(R.string.scan_item_saved_format, itemName))
+        maybeRequestNotificationPermissionOnFirstSave()
+    }
+
+    /**
+     * Prompts once for POST_NOTIFICATIONS (Android 13+) right after the user saves their first item.
+     * If denied, notifications stay off and ReminderSettingsActivity displays the Enable banner.
+     */
+    fun maybeRequestNotificationPermissionOnFirstSave() {
+        if (prefs.notifPermissionAsked) return
+        prefs.notifPermissionAsked = true
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        NotificationHelper.ensureChannels(this)
+        ReminderScheduler.ensureScheduled(this)
+    }
+
+    private fun extractStatusFilter(intent: Intent?): ExpiryStatus? {
+        val raw = intent?.getStringExtra(EXTRA_FILTER_STATUS) ?: return null
+        return runCatching { ExpiryStatus.valueOf(raw) }.getOrNull()
+    }
+
+    private fun applyDashboardFilterFromIntent(status: ExpiryStatus) {
+        if (currentTab != TAB_HOME) {
+            pendingStatusFilter = status
+            selectTab(TAB_HOME)
+        } else {
+            val existing = supportFragmentManager.findFragmentById(R.id.fragmentContainer) as? DashboardFragment
+            if (existing != null) {
+                existing.applyStatusFilter(status)
+            } else {
+                pendingStatusFilter = status
+                showTabFragment(TAB_HOME)
+            }
+        }
     }
 
     private fun showTabFragment(tab: Int) {
         val fragment: Fragment = when (tab) {
             TAB_SCAN -> ScanFragment()
             TAB_STATS -> StatsFragment()
-            else -> DashboardFragment()
+            else -> {
+                val initialStatus = pendingStatusFilter
+                pendingStatusFilter = null
+                DashboardFragment.newInstance(initialStatus)
+            }
         }
 
         supportFragmentManager.beginTransaction()
@@ -259,11 +349,6 @@ class MainActivity : AppCompatActivity() {
         )
         binding.tvNavStats.setTextColor(if (statsSelected) activeColor else inactiveColor)
         binding.tvNavStats.setTypeface(null, if (statsSelected) Typeface.BOLD else Typeface.NORMAL)
-    }
-
-    private fun closeDrawerAndNotify(@StringRes messageRes: Int) {
-        binding.drawerLayout.closeDrawer(GravityCompat.START)
-        showShellMessage(messageRes)
     }
 
     private fun refreshDrawerProfile() {
@@ -301,5 +386,15 @@ class MainActivity : AppCompatActivity() {
         const val TAB_STATS = 2
 
         private const val STATE_CURRENT_TAB = "state_current_tab"
+        private const val EXTRA_FILTER_STATUS = "extra_filter_status"
+
+        fun createOpenSoonIntent(context: Context): Intent {
+            return Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_FILTER_STATUS, ExpiryStatus.SOON.name)
+            }
+        }
     }
 }

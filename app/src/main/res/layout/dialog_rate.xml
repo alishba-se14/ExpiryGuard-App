@@ -30,7 +30,7 @@
             android:layout_marginTop="14dp"
             android:contentDescription="@string/cd_rating_bar"
             android:numStars="5"
-            android:progressBackgroundTint="@color/eg_divider"
+            android:progressBackgroundTint="@color/eg_text_secondary"
             android:progressTint="@color/eg_status_soon"
             android:secondaryProgressTint="@color/eg_status_soon"
             android:stepSize="1.0" />

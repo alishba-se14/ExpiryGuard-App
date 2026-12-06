@@ -267,6 +267,35 @@
     <string name="about_btn_close">Close</string>
     <string name="cd_about_logo">ExpiryGuard logo</string>
 
-    <!-- Future Action Placeholders -->
-    <string name="coming_phase_8_reminders">Reminder Settings arrive in Phase 8.</string>
+    <!-- Notifications & Channels -->
+    <string name="notif_channel_reminders_name">Expiry reminders</string>
+    <string name="notif_channel_reminders_desc">Alerts for items expiring soon or today</string>
+    <string name="notif_channel_summary_name">Daily summary</string>
+    <string name="notif_channel_summary_desc">Optional daily count of expired and expiring items</string>
+    <string name="notif_item_today_title">%1$s expires today</string>
+    <string name="notif_item_soon_title">%1$s expires %2$s</string>
+    <string name="notif_item_expired_title">%1$s expired %2$s</string>
+    <string name="notif_action_mark_consumed">Mark consumed</string>
+    <string name="notif_action_snooze_1_day">Snooze 1 day</string>
+    <string name="notif_summary_title">Daily summary</string>
+    <string name="notif_summary_body_format">%1$d expired · %2$d expiring soon</string>
+
+    <!-- Reminder Settings Screen (A4) -->
+    <string name="reminder_settings_title">Reminders</string>
+    <string name="reminder_banner_off">Notifications are off.</string>
+    <string name="reminder_banner_enable">Enable ›</string>
+    <string name="cd_reminder_enable_banner">Notifications are off. Tap to open notification settings.</string>
+    <string name="reminder_label_remind_before">Remind me before</string>
+    <string name="reminder_label_time">Reminder time</string>
+    <string name="reminder_label_daily_summary">Daily summary</string>
+    <string name="reminder_label_soon_window">Expiring Soon window</string>
+    <string name="reminder_delivery_note">Daily reminders use battery-friendly scheduling, so delivery may vary by a few minutes.</string>
+    <string name="reminder_btn_save">Save</string>
+    <string name="reminder_saved_snackbar">Reminder settings saved</string>
+    <string name="reminder_days_same_day">Same day</string>
+    <plurals name="reminder_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="reminder_time_picker_title">Reminder time</string>
 </resources>
